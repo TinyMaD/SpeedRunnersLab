@@ -15,6 +15,11 @@ function isLoginRequest(config) {
   return config && config.url && config.url.toLowerCase() === "/user/login";
 }
 
+// 预渲染快照期间不弹 toast，否则构建期的请求失败会被固化进静态 HTML
+function isPrerendering() {
+  return typeof window !== "undefined" && !!(window.__PRERENDER_INJECTED && window.__PRERENDER_INJECTED.prerender);
+}
+
 function canApplyTokenFromResponse(config) {
   return isLoginRequest(config) || (config.__srlabToken || "") === (getToken() || "");
 }
@@ -67,7 +72,7 @@ service.interceptors.response.use(
       error.code = res.code;
 
       if (res.code === 50008 || res.code === 50012 || res.code === 50014) {
-        if (canApplyToken) {
+        if (canApplyToken && !isPrerendering()) {
           Vue.prototype.$toast.error(res.message || i18n.t("devices.reloginHint"));
           store.dispatch("user/resetToken").then(() => {
             setTimeout(() => {
@@ -75,7 +80,7 @@ service.interceptors.response.use(
             }, 800);
           });
         }
-      } else {
+      } else if (!isPrerendering()) {
         Vue.prototype.$toast.error(res.message || "Error");
       }
       return Promise.reject(error);
@@ -85,7 +90,9 @@ service.interceptors.response.use(
   },
   error => {
     console.log("err" + error); // for debug
-    Vue.prototype.$toast.error(i18n.t("500.msg"));
+    if (!isPrerendering()) {
+      Vue.prototype.$toast.error(i18n.t("500.msg"));
+    }
     return Promise.reject(error);
   }
 );

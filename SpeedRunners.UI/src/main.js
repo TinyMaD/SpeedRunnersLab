@@ -25,6 +25,9 @@ if (window.__PRERENDER_INJECTED && window.__PRERENDER_INJECTED.prerender) {
   setTimeout(() => dispatchPrerenderEvent(), 15000);
 }
 
+// 清除预渲染快照遗留的 toast 静态节点（构建期请求失败被固化进 index.html，无 Vue 实例、无法关闭）
+document.querySelectorAll("body > .v-snack").forEach(el => el.remove());
+
 new Vue({
   el: "#app",
   i18n,
