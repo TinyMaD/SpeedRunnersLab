@@ -138,16 +138,7 @@ bash scripts/setup-runner.sh
 
 ### 2.3 SSH：只用于验收和排障
 
-本机已经有：
-
-```text
-Host srlab-prod
-    HostName speedrunners.cn
-    User root
-    IdentityFile ~/.ssh/srlab_deploy
-```
-
-不需要读取私钥内容。使用别名即可：
+本机已经有一个 `srlab-prod` SSH 别名，配置在用户自己的 `~/.ssh/config`，不在仓库中。不需要读取、复制或输出私钥内容。使用别名即可：
 
 ```bash
 ssh -o BatchMode=yes srlab-prod 'hostname'
