@@ -1,5 +1,7 @@
 # Self-hosted Runner 发布方案
 
+> Agent/维护者从本地获取 GitHub 凭证、触发 workflow、读取日志、验收和回滚的完整步骤见 [SRLAB_PROD_RUNBOOK.md](SRLAB_PROD_RUNBOOK.md)。本文只说明 runner 和整体架构。
+
 这个方案把构建和部署分开：
 
 - GitHub hosted runner：构建 `srlab-api`、`srlab-ui`、`srlab-scheduler` 并推送到 `ghcr.io`。
